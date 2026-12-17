@@ -306,7 +306,8 @@ footer a{color:#fff}
         <textarea id="f-desc" name="desc" placeholder="Например: нужен экскаватор-погрузчик на 2 смены, копка траншеи 40 м для кабеля"></textarea>
       </div>
       <div class="err" id="f-err" aria-live="polite"></div>
-      <div class="form-ok" id="f-ok">Заявка подготовлена! Сейчас откроется ваш почтовый клиент с готовым письмом — просто отправьте его координатору. Если письмо не открылось, свяжитесь с нами напрямую: [почта].</div>
+    <div class="form-ok" id="f-ok">Заявка подготовлена! Свяжитесь с нами напрямую в Telegram: <a href="https://t.me/techstroyproject">t.me/techstroyproject</a> — ответим обычно в течение дня.</div>
+
       <button class="btn" type="submit" style="grid-column:1/-1;justify-self:start">Отправить заявку</button>
     </form>
   </div>
@@ -365,7 +366,7 @@ form.addEventListener('submit',e=>{
     '\nЗадача: '+document.getElementById('f-desc').value.trim());
   document.getElementById('f-ok').style.display='block';
   form.reset();
-  window.location.href='mailto:[почта]?subject='+encodeURIComponent('Заявка с сайта ТехПодряд')+'&body='+body;
+
 });
 </script>
 </body>
