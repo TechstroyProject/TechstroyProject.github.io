@@ -343,8 +343,7 @@ footer a{color:#fff}
 </footer>
 
 <script>
-const TOKEN='9206334231:AAH27Ge2HJP2tf4GKNodKjBQJjhfIDPsoCI';
-const CHAT_ID=7663221441;
+const BRIDGE='https://script.google.com/macros/s/AKfycbxCDaeW0_Af7HvshmGIUNasyuT74B4N-k8oQWtg8L-i8gKhBdXMKqpsWodOlU6f4yM0/exec';
 const burger=document.getElementById('burger'),menu=document.getElementById('menu');
 burger.addEventListener('click',()=>menu.classList.toggle('open'));
 menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('open')));
@@ -369,23 +368,25 @@ form.addEventListener('submit',e=>{
   const ok=document.getElementById('f-ok');
   const btn=form.querySelector('button[type=submit]');
   btn.disabled=true;
-  const api='https://api.telegram.org/bot'+TOKEN+'/sendMessage';
+  const q='?name='+encodeURIComponent(name.value.trim())+
+    '&phone='+encodeURIComponent(phone.value.trim())+
+    '&type='+encodeURIComponent(document.getElementById('f-type').value)+
+    '&city='+encodeURIComponent(document.getElementById('f-city').value.trim())+
+    '&desc='+encodeURIComponent(document.getElementById('f-desc').value.trim());
+  const done=()=>{
+    ok.textContent='Заявка отправлена! Свяжемся с вами в ближайшее время.';
+    ok.style.display='block';
+    form.reset();
+  };
   const fail=()=>{
     ok.textContent='Заявка сохранена. Отправьте её нам напрямую в Telegram: t.me/techstroyproject (текст можно скопировать из поля ниже).';
     ok.style.display='block';
+    try{document.getElementById('f-desc').value='Имя: '+name.value.trim()+' | Телефон: '+phone.value.trim()+' | Что нужно: '+document.getElementById('f-type').value+' | Город: '+document.getElementById('f-city').value.trim()+' | Задача: '+document.getElementById('f-desc').value.trim();}catch(e){}
   };
-  fetch(api,{
-    method:'POST',
-    body:new URLSearchParams({chat_id:CHAT_ID,text:text})
-  }).then(r=>r.json())
-    .catch(()=>fetch(api+'?chat_id='+CHAT_ID+'&text='+encodeURIComponent(text)).then(r=>r.json()))
-    .then(d=>{
-      ok.textContent=(d&&d.ok)?'Заявка отправлена! Свяжемся с вами в ближайшее время.':(d?'Не удалось отправить заявку. Напишите нам напрямую: t.me/techstroyproject':'Не удалось отправить заявку. Напишите нам напрямую: t.me/techstroyproject');
-      if(!(d&&d.ok)){try{const inp=document.getElementById('f-desc');inp.value=text.replace(/\n/g,' | ');}catch(e){}}
-      ok.style.display='block';
-      if(d&&d.ok)form.reset();
-    })
-    .catch(fail)
+  fetch(BRIDGE+q,{method:'GET'})
+    .then(r=>r.json())
+    .then(d=>{ if(d&&d.ok)done(); else fail(); })
+    .catch(()=>fetch(BRIDGE+q,{method:'GET',mode:'no-cors'}).then(()=>done()).catch(fail))
     .finally(()=>{btn.disabled=false;});
 });
 </script>
