@@ -126,6 +126,19 @@ footer a{color:#fff}
 .reveal.vis{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.btn{transform:none}}
 </style>
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript">
+    (function(m,e,t,r,i,k,a){
+        m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+        m[i].l=1*new Date();
+        for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+        k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+    })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115174683', 'ym');
+
+    ym(115174683, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/115174683" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
 </head>
 <body>
 
@@ -387,6 +400,9 @@ footer a{color:#fff}
 
 <script>
 const BRIDGE='https://script.google.com/macros/s/AKfycbxCDaeW0_Af7HvshmGIUNasyuT74B4N-k8oQWtg8L-i8gKhBdXMKqpsWodOlU6f4yM0/exec';
+function sendGoal(n){try{if(window.ym)ym('115174683','reachGoal',n)}catch(e){}}
+document.querySelectorAll('a[href="#zayavka"]').forEach(a=>a.addEventListener('click',()=>sendGoal('lead_start')));
+document.querySelectorAll('a[href="#become"]').forEach(a=>a.addEventListener('click',()=>sendGoal('partner_start')));
 const burger=document.getElementById('burger'),menu=document.getElementById('menu');
 burger.addEventListener('click',()=>menu.classList.toggle('open'));
 menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('open')));
@@ -420,11 +436,13 @@ form.addEventListener('submit',e=>{
     ok.textContent='Заявка отправлена! Свяжемся с вами в ближайшее время.';
     ok.style.display='block';
     form.reset();
+    sendGoal('lead_sent');
   };
   const fail=()=>{
     ok.textContent='Заявка сохранена. Отправьте её нам напрямую в Telegram: t.me/techstroyproject (текст можно скопировать из поля ниже).';
     ok.style.display='block';
     try{document.getElementById('f-desc').value='Имя: '+name.value.trim()+' | Телефон: '+phone.value.trim()+' | Что нужно: '+document.getElementById('f-type').value+' | Город: '+document.getElementById('f-city').value.trim()+' | Задача: '+document.getElementById('f-desc').value.trim();}catch(e){}
+    sendGoal('lead_fail');
   };
   fetch(BRIDGE+q,{method:'GET'})
     .then(r=>r.json())
@@ -452,8 +470,8 @@ bform.addEventListener('submit',e=>{
   const ok=document.getElementById('p-ok');
   const btn=bform.querySelector('button[type=submit]');
   btn.disabled=true;
-  const done=()=>{ok.textContent='Заявка отправлена! Свяжемся с вами в течение дня.';ok.style.display='block';bform.reset();};
-  const fail=()=>{ok.textContent='Не получилось отправить автоматически. Напишите нам напрямую: t.me/techstroyproject';ok.style.display='block';};
+  const done=()=>{ok.textContent='Заявка отправлена! Свяжемся с вами в течение дня.';ok.style.display='block';bform.reset();sendGoal('partner_sent');};
+  const fail=()=>{ok.textContent='Не получилось отправить автоматически. Напишите нам напрямую: t.me/techstroyproject';ok.style.display='block';sendGoal('partner_fail');};
   fetch(BRIDGE+q,{method:'GET'}).then(r=>r.json()).then(d=>{if(d&&d.ok)done();else fail();})
     .catch(()=>fetch(BRIDGE+q,{method:'GET',mode:'no-cors'}).then(()=>done()).catch(fail))
     .finally(()=>{btn.disabled=false;});
