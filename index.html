@@ -306,7 +306,7 @@ footer a{color:#fff}
         <textarea id="f-desc" name="desc" placeholder="Например: нужен экскаватор-погрузчик на 2 смены, копка траншеи 40 м для кабеля"></textarea>
       </div>
       <div class="err" id="f-err" aria-live="polite"></div>
-    <div class="form-ok" id="f-ok">Заявка подготовлена! Свяжитесь с нами напрямую в Telegram: <a href="https://t.me/techstroyproject">t.me/techstroyproject</a> — ответим обычно в течение дня.</div>
+    <div class="form-ok" id="f-ok">Заявка отправлена! Свяжемся с вами в ближайшее время. Если нужно срочно — пишите в Telegram: <a href="https://t.me/techstroyproject">t.me/techstroyproject</a>.</div>
 
       <button class="btn" type="submit" style="grid-column:1/-1;justify-self:start">Отправить заявку</button>
     </form>
@@ -343,6 +343,8 @@ footer a{color:#fff}
 </footer>
 
 <script>
+const TOKEN='9206334231:AAH27Ge2HJP2tf4GKNodKjBQJjhfIDPsoCI';
+const CHAT_ID=7663221441;
 const burger=document.getElementById('burger'),menu=document.getElementById('menu');
 burger.addEventListener('click',()=>menu.classList.toggle('open'));
 menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('open')));
@@ -359,14 +361,26 @@ form.addEventListener('submit',e=>{
   else{const d=phone.value.replace(/[^\d]/g,'');if(d.length<10)msg='Укажите телефон — минимум 10 цифр.';}
   err.textContent=msg;
   if(msg)return;
-  const body=encodeURIComponent(
-    'Имя: '+name.value.trim()+'\nТелефон: '+phone.value.trim()+
+  const text='Новая заявка с сайта ТехПодряд\nИмя: '+name.value.trim()+
+    '\nТелефон: '+phone.value.trim()+
     '\nЧто нужно: '+document.getElementById('f-type').value+
     '\nГород: '+document.getElementById('f-city').value.trim()+
-    '\nЗадача: '+document.getElementById('f-desc').value.trim());
-  document.getElementById('f-ok').style.display='block';
-  form.reset();
-
+    '\nЗадача: '+document.getElementById('f-desc').value.trim();
+  const ok=document.getElementById('f-ok');
+  const btn=form.querySelector('button[type=submit]');
+  btn.disabled=true;
+  fetch('https://api.telegram.org/bot' + TOKEN + '/sendMessage',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({chat_id:CHAT_ID,text:text})
+  }).then(r=>r.json()).then(d=>{
+    ok.textContent=d.ok?'Заявка отправлена! Свяжемся с вами в ближайшее время.':'Не удалось отправить заявку. Напишите нам напрямую: t.me/techstroyproject';
+    ok.style.display='block';
+    form.reset();
+  }).catch(()=>{
+    ok.textContent='Не удалось отправить заявку. Напишите нам напрямую: t.me/techstroyproject';
+    ok.style.display='block';
+  }).finally(()=>{btn.disabled=false;});
 });
 </script>
 </body>
