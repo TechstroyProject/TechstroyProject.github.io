@@ -369,18 +369,24 @@ form.addEventListener('submit',e=>{
   const ok=document.getElementById('f-ok');
   const btn=form.querySelector('button[type=submit]');
   btn.disabled=true;
-  fetch('https://api.telegram.org/bot' + TOKEN + '/sendMessage',{
+  const api='https://api.telegram.org/bot'+TOKEN+'/sendMessage';
+  const fail=()=>{
+    ok.textContent='Заявка сохранена. Отправьте её нам напрямую в Telegram: t.me/techstroyproject (текст можно скопировать из поля ниже).';
+    ok.style.display='block';
+  };
+  fetch(api,{
     method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({chat_id:CHAT_ID,text:text})
-  }).then(r=>r.json()).then(d=>{
-    ok.textContent=d.ok?'Заявка отправлена! Свяжемся с вами в ближайшее время.':'Не удалось отправить заявку. Напишите нам напрямую: t.me/techstroyproject';
-    ok.style.display='block';
-    form.reset();
-  }).catch(()=>{
-    ok.textContent='Не удалось отправить заявку. Напишите нам напрямую: t.me/techstroyproject';
-    ok.style.display='block';
-  }).finally(()=>{btn.disabled=false;});
+    body:new URLSearchParams({chat_id:CHAT_ID,text:text})
+  }).then(r=>r.json())
+    .catch(()=>fetch(api+'?chat_id='+CHAT_ID+'&text='+encodeURIComponent(text)).then(r=>r.json()))
+    .then(d=>{
+      ok.textContent=(d&&d.ok)?'Заявка отправлена! Свяжемся с вами в ближайшее время.':(d?'Не удалось отправить заявку. Напишите нам напрямую: t.me/techstroyproject':'Не удалось отправить заявку. Напишите нам напрямую: t.me/techstroyproject');
+      if(!(d&&d.ok)){try{const inp=document.getElementById('f-desc');inp.value=text.replace(/\n/g,' | ');}catch(e){}}
+      ok.style.display='block';
+      if(d&&d.ok)form.reset();
+    })
+    .catch(fail)
+    .finally(()=>{btn.disabled=false;});
 });
 </script>
 </body>
